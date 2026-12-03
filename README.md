@@ -1,47 +1,32 @@
 # SearchHitCounter
 
-ASP.NET Core MVC-app som frågar flera sökmotorer och summerar totalt antal träffar per sökterm.
+ASP.NET Core MVC-app som söker efter varje ord för sig och summerar det uppskattade antalet träffar per sökleverantör. Algolia söker i det index du väljer, inte på hela webben.
 
 ## Förutsättningar
 
-- Visual Studio 2026 med ASP.NET-workload och .NET 10.0
-- API-nycklar för:
-  - Google Custom Search (API-nyckel + Search Engine ID)
-  - Algolia (Application ID + API key + index name)
+- .NET 10 SDK
+- Ett Algolia-program med ett index och en nyckel med sökbehörighet för indexet. Använd inte en adminnyckel.
 
-## Konfigurera API-nycklar
+## Konfigurera leverantörer
 
-### Alternativ 1:
+Spara nycklar lokalt med .NET User Secrets. Lägg dem inte i `appsettings.json` eller i Git.
 
-Redigera `appsettings.json` och fyll i:
-
-```json
-"GoogleSearch": {
-  "ApiKey": "YOUR_GOOGLE_KEY",
-  "SearchEngineId": "YOUR_CSE_ID"
-},
-"AlgoliaSearch": {
-  "ApplicationId": "YOUR_ALGOLIA_APP_ID",
-  "ApiKey": "YOUR_ALGOLIA_API_KEY",
-  "IndexName": "YOUR_ALGOLIA_INDEX"
-}
+```sh
+dotnet user-secrets set "AlgoliaSearch:ApplicationId" "DITT_APP_ID"
+dotnet user-secrets set "AlgoliaSearch:ApiKey" "DIN_SÖKNYCKEL"
+dotnet user-secrets set "AlgoliaSearch:IndexName" "DITT_INDEX"
+dotnet user-secrets set "GoogleSearch:Enabled" "false"
 ```
 
-### Alternativ 2:
+Google är på som standard för att befintliga installationer ska fungera som tidigare. Raden ovan stänger av Google för en installation som bara använder Algolia. Befintliga Google-kunder kan låta Google vara på och ange `GoogleSearch:ApiKey` och `GoogleSearch:SearchEngineId` med User Secrets. [Google Custom Search JSON API](https://developers.google.com/custom-search/v1/overview) är stängt för nya kunder och upphör den 1 januari 2027.
 
-- dotnet user-secrets set "GoogleSearch:ApiKey" "YOUR_GOOGLE_KEY"
-- dotnet user-secrets set "GoogleSearch:SearchEngineId" "YOUR_CSE_ID"
-- dotnet user-secrets set "AlgoliaSearch:ApplicationId" "YOUR_ALGOLIA_APP_ID"
-- dotnet user-secrets set "AlgoliaSearch:ApiKey" "YOUR_ALGOLIA_API_KEY"
-- dotnet user-secrets set "AlgoliaSearch:IndexName" "YOUR_ALGOLIA_INDEX"
+I en distribuerad miljö, sätt `AlgoliaSearch__ApplicationId`, `AlgoliaSearch__ApiKey` och `AlgoliaSearch__IndexName` via miljövariabler eller din driftsmiljös hemlighetshanterare. Sätt `GoogleSearch__Enabled=false` för att stänga av Google där.
 
-## Var du skaffar nycklar
+## Bygg och kör lokalt
 
-- Google Custom Search API: https://console.cloud.google.com/ och https://cse.google.com/cse
-- Algolia: https://www.algolia.com/
+```sh
+dotnet build
+dotnet run --launch-profile https
+```
 
-## Bygg och kör
-
-- Öppna `SearchHitCounter.csproj` i Visual Studio
-- Tryck **F5**
-- Navigera till den lokala **https**-adressen och ange en sökfråga
+Öppna HTTPS-adressen som visas i terminalen och ange en sökfråga. Du kan också öppna projektet i Visual Studio och trycka **F5**.

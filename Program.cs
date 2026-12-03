@@ -6,7 +6,11 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
 builder.Services.Configure<GoogleSearchOptions>(builder.Configuration.GetSection("GoogleSearch"));
 builder.Services.Configure<AlgoliaSearchOptions>(builder.Configuration.GetSection("AlgoliaSearch"));
-builder.Services.AddHttpClient<ISearchProvider, GoogleSearchProvider>();
+// Keep existing Google configurations working unless the provider is explicitly disabled.
+if (builder.Configuration.GetValue("GoogleSearch:Enabled", true))
+{
+    builder.Services.AddHttpClient<ISearchProvider, GoogleSearchProvider>();
+}
 builder.Services.AddHttpClient<ISearchProvider, AlgoliaSearchProvider>();
 builder.Services.AddSingleton<ISearchService, SearchService>();
 

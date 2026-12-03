@@ -2,7 +2,8 @@
 @using System
 @{
     ViewData["Title"] = "Search";
-    var hasResults = Model is not null && Model.Results.Count > 0;
+    var results = Model?.Results;
+    var hasResults = results is { Count: > 0 };
 }
 
 <div class="search-shell @(hasResults ? "has-results" : "no-results")">
@@ -10,7 +11,7 @@
         <span class="search-badge">Search hit counter</span>
         <h1 class="search-title">Compare search volume, fast</h1>
         <p class="search-subtitle" id="search-help">
-            Enter one or more words to compare total hits across multiple engines. Each word is searched and summed.
+            Enter one or more words to see estimated hit counts from the enabled search providers. Each provider searches the words separately and sums its own results.
         </p>
         <form method="get" class="search-form">
             <label class="visually-hidden" for="search-query">Search terms</label>
@@ -23,7 +24,7 @@
             <div class="search-error" role="alert">@Model.ErrorMessage</div>
         }
     </div>
-    @if (hasResults)
+    @if (results is { Count: > 0 })
     {
         <div class="results-card">
             <div class="results-header">
@@ -31,7 +32,7 @@
                 <div class="results-subtitle">Total hits for "<strong>@Model?.Query</strong>"</div>
             </div>
             <ul class="results-list" role="list" aria-live="polite">
-                @foreach (var result in Model.Results)
+                @foreach (var result in results)
                 {
                     <li class="result-row">
                         <div class="result-provider">
